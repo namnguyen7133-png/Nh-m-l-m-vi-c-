@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tính Toán 7 Trụ - Hệ Thống Ngũ Trụ</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="data.js"></script>
+    <style>
+        .calculator-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255,215,0,0.3);
+        }
+        
+        .header h1 {
+            color: #f6d365;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header-nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-btn:hover {
+            background: #00f2fe;
+            color: #000;
+            transform: translateY(-2px);
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        @media (min-width: 992px) {
+            .main-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .card {
+            background: linear-gradient(135deg, rgba(30,41,59,0.9), rgba(15,23,42,0.9));
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+        
+        .card h2 {
+            color: #00f2fe;
+            margin-bottom: 15px;
+            font-size: 20px;
+            border-bottom: 2px solid rgba(0,242,254,0.3);
+            padding-bottom: 8px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #00f2fe;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.12);
+            color: white;
+            font-size: 16px;
+        }
+        
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #00f2fe;
+            box-shadow: 0 0 0 2px rgba(0,242,254,0.3);
+        }
+        
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #00f2fe, #1e90ff);
+            color: #000;
+        }
+        
+        .btn-success {
+            background: linear-gradient(45deg, #2ed573, #1dd1a1);
+            color: #000;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(45deg, #ffa502, #ff7f00);
+            color: #000;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(45deg, #ff4757, #ff3838);
+            color: #fff;
+        }
+        
+        .result-display {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #00f2fe;
+            min-height: 200px;
+        }
+        
+        .tru-display {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        @media (min-width: 768px) {
+            .tru-display {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        
+        .tru-item {
+            background: rgba(255,255,255,0.05);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .tru-title {
+            font-size: 11px;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+        
+        .tru-value {
+            font-size: 14px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        
+        .energy-bar {
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.2);
+            margin: 10px 0;
+            background: rgba(0,0,0,0.2);
+        }
+        
+        .energy-segment {
+            height: 100%;
+            float: left;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+            color: #000;
+        }
+        
+        .member-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+        
+        .member-table th {
+            background: rgba(15,23,42,0.9);
+            color: #f6d365;
+            padding: 10px;
+            text-align: left;
+            border-bottom: 2px solid rgba(255,215,0,0.3);
+        }
+        
+        .member-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .member-table tr:hover {
+            background: rgba(0,242,254,0.1);
+        }
+        
+        .back-home {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .back-home:hover {
+            background: #f6d365;
+            color: #000;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #00f2fe;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(0,242,254,0.3);
+            border-top-color: #00f2fe;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>🧮 TÍNH TOÁN 7 TRỤ CƠ BẢN</h1>
+            <p>Nhập thông tin, tính toán chi tiết 7 trụ cho từng người</p>
+            
+            <div class="header-nav">
+                <a href="index.html" class="nav-btn">🏠 TRANG CHỦ</a>
+                <a href="#personal" class="nav-btn">👤 CÁ NHÂN</a>
+                <a href="#members" class="nav-btn">👥 DANH SÁCH</a>
+                <a href="#ranking" class="nav-btn">📊 XẾP HẠNG</a>
+                <a href="advanced.html" class="nav-btn">⚡ NÂNG CAO</a>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-grid">
+            <!-- LEFT COLUMN: PERSONAL CALCULATION -->
+            <div class="card" id="personal">
+                <h2>👤 TÍNH TOÁN CÁ NHÂN</h2>
+                
+                <div class="input-group">
+                    <label>🔍 CHỌN TỪ DANH SÁCH:</label>
+                    <select id="memberSelect" onchange="loadSelectedMember()">
+                        <option value="">-- Chọn người để tính --</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label>📅 NGÀY SINH:</label>
+                    <input type="date" id="birthDate">
+                </div>
+                
+                <div class="input-group">
+                    <label>⏰ GIỜ SINH (0-24):</label>
+                    <input type="number" id="birthHour" min="0" max="24" value="0">
+                </div>
+                
+                <div class="input-group">
+                    <label>🏷️ TÊN HIỂN THỊ:</label>
+                    <input type="text" id="displayName" placeholder="Nhập tên hoặc giữ nguyên">
+                </div>
+                
+                <div class="btn-grid">
+                    <button class="btn btn-primary" onclick="calculatePersonal()">
+                        🧮 TÍNH 7 TRỤ
+                    </button>
+                    <button class="btn btn-success" onclick="savePersonalHour()">
+                        💾 LƯU GIỜ SINH
+                    </button>
+                </div>
+                
+                <div id="personalResult" class="result-display">
+                    <div class="loading" id="personalLoading" style="display: none;">
+                        <div class="loading-spinner"></div>
+                        <p>Đang tính toán...</p>
+                    </div>
+                    <div id="personalContent">
+                        <p class="text-center">👉 Chọn người và bấm "TÍNH 7 TRỤ"</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: MEMBER LIST -->
+            <div class="card" id="members">
+                <h2>👥 DANH SÁCH 32 NGƯỜI</h2>
+                
+                <div class="btn-grid">
+                    <button class="btn btn-warning" onclick="loadAllMembers()">
+                        🔄 TẢI LẠI DỮ LIỆU
+                    </button>
+                    <button class="btn btn-danger" onclick="clearAllData()">
+                        🗑️ XÓA DỮ LIỆU
+                    </button>
+                </div>
+                
+                <div style="max-height: 400px; overflow-y: auto; margin-top: 15px;">
+                    <table class="member-table">
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>TÊN</th>
+                                <th>NGÀY SINH</th>
+                                <th>GIỜ</th>
+                                <th>MỆNH</th>
+                                <th>ĐIỂM</th>
+                                <th>SỬA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="memberList">
+                            <!-- Danh sách sẽ được điền bằng JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="input-group" style="margin-top: 20px;">
+                    <label>📝 THÊM NGƯỜI MỚI:</label>
+                    <input type="text" id="newName" placeholder="Họ tên">
+                    <input type="date" id="newBirth" style="margin-top: 5px;">
+                    <input type="number" id="newHour" placeholder="Giờ sinh (0-24)" style="margin-top: 5px;">
+                    <button class="btn btn-success" onclick="addNewMember()" style="margin-top: 10px; width: 100%;">
+                        ➕ THÊM NGƯỜI MỚI
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RANKING SECTION -->
+        <div class="card" id="ranking" style="margin-top: 30px;">
+            <h2>📊 XẾP HẠNG ĐIỂM SỐ</h2>
+            
+            <div class="btn-grid">
+                <button class="btn btn-primary" onclick="calculateAllAndRank()">
+                    🚀 TÍNH & XẾP HẠNG TẤT CẢ
+                </button>
+                <button class="btn btn-warning" onclick="exportToCSV()">
+                    📁 XUẤT DỮ LIỆU
+                </button>
+            </div>
+            
+            <div id="rankingResult" class="result-display">
+                <p class="text-center">Bấm "TÍNH & XẾP HẠNG" để xem kết quả</p>
+            </div>
+        </div>
+
+        <!-- BACK TO HOME -->
+        <a href="index.html" class="back-home">
+            ← QUAY LẠI TRANG CHỦ
+        </a>
+    </div>
+
+    <script>
+        // Khởi tạo trang
+        window.onload = function() {
+            initCalculator();
+        };
+        
+        function initCalculator() {
+            // Đặt ngày hiện tại
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('birthDate').value = today;
+            
+            // Điền danh sách dropdown
+            fillMemberSelect();
+            
+            // Tải danh sách thành viên
+            loadMemberList();
+            
+            // Tải dữ liệu đã lưu
+            loadSavedData();
+        }
+        
+        function fillMemberSelect() {
+            const select = document.getElementById('memberSelect');
+            select.innerHTML = '<option value="">-- Chọn người để tính --</option>';
+            
+            members.forEach((member, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${member[0]} (${member[1]})`;
+                select.appendChild(option);
+            });
+        }
+        
+        function loadMemberList() {
+            const tbody = document.getElementById('memberList');
+            tbody.innerHTML = '';
+            
+            members.forEach((member, index) => {
+                const row = document.createElement('tr');
+                
+                // Tính toán dữ liệu để hiển thị
+                const data = calculate7TruDetailed(member[1], member[2] || 0);
+                const shortName = member[0].length > 20 ? member[0].substring(0, 20) + "..." : member[0];
+                
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td title="${member[0]}">${shortName}</td>
+                    <td>${member[1]}</td>
+                    <td><input type="number" value="${member[2] || 0}" min="0" max="24" 
+                           style="width: 50px; padding: 3px; text-align: center;"
+                           onchange="updateMemberHour(${index}, this.value)"></td>
+                    <td><span class="element-badge">${data.elementNam}</span></td>
+                    <td>${data.totalScore.toFixed(0)}</td>
+                    <td>
+                        <button onclick="selectMember(${index})" style="padding: 3px 8px; font-size: 12px;">
+                            ✏️
+                        </button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+        
+        function loadSelectedMember() {
+            const select = document.getElementById('memberSelect');
+            const index = select.value;
+            
+            if (index === "") return;
+            
+            const member = members[index];
+            document.getElementById('birthDate').value = member[1];
+            document.getElementById('birthHour').value = member[2] || 0;
+            document.getElementById('displayName').value = member[0];
+        }
+        
+        function selectMember(index) {
+            document.getElementById('memberSelect').value = index;
+            loadSelectedMember();
+            
+            // Cuộn đến phần tính toán cá nhân
+            document.getElementById('personal').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function updateMemberHour(index, value) {
+            const hour = parseInt(value);
+            if (!isNaN(hour) && hour >= 0 && hour <= 24) {
+                members[index][2] = hour;
+                saveToLocalStorage();
+                showMessage(`Đã cập nhật giờ sinh cho ${members[index][0]}`, 'success');
+            }
+        }
+        
+        function calculatePersonal() {
+            const birthDate = document.getElementById('birthDate').value;
+            const birthHour = parseInt(document.getElementById('birthHour').value) || 0;
+            const displayName = document.getElementById('displayName').value || "Cá nhân";
+            
+            if (!birthDate) {
+                showMessage("Vui lòng nhập ngày sinh!", 'error');
+                return;
+            }
+            
+            // Hiển thị loading
+            document.getElementById('personalLoading').style.display = 'block';
+            document.getElementById('personalContent').innerHTML = '';
+            
+            // Tính toán (giả lập async)
+            setTimeout(() => {
+                const data = calculate7TruDetailed(birthDate, birthHour);
+                
+                let html = `
+                    <h3 style="color: #00f2fe; margin-bottom: 15px;">${displayName}</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                        <div>
+                            <p><strong>📅 Ngày sinh:</strong> ${birthDate}</p>
+                            <p><strong>⏰ Giờ sinh:</strong> ${birthHour}h (${data.gioChi})</p>
+                        </div>
+                        <div>
+                            <p><strong>🐉 Năm:</strong> ${data.canNam} ${data.chiNam}</p>
+                            <p><strong>🔥 Mệnh:</strong> ${data.elementNam}</p>
+                        </div>
+                    </div>
+                    
+                    <div style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                        <h4 style="color: #f6d365; margin-bottom: 10px;">🏆 TỔNG ĐIỂM: ${data.totalScore.toFixed(0)}</h4>
+                        <div class="energy-bar">
+                            ${Object.entries(data.stats).map(([key, value]) => `
+                                <div class="energy-segment" style="width: ${value}%; background: var(--${key});" 
+                                     title="${elementNames[key]}: ${value}%">
+                                    ${value > 5 ? elementNames[key].substring(0,1) : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <h4 style="color: #00f2fe; margin-bottom: 10px;">🧩 CHI TIẾT 7 TRỤ</h4>
+                    <div class="tru-display">
+                        ${data.trus.map(tru => `
+                            <div class="tru-item">
+                                <div class="tru-title">${tru.type}</div>
+                                <div class="tru-value">${tru.can} ${tru.chi}</div>
+                                <div style="font-size: 12px; color: var(--${tru.elementKey});">
+                                    ${tru.element}
+                                </div>
+                                <div style="font-size: 11px; margin-top: 3px; color: #aaa;">
+                                    ${tru.points}đ
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                document.getElementById('personalContent').innerHTML = html;
+                document.getElementById('personalLoading').style.display = 'none';
+                
+                showMessage("✅ Đã tính toán thành công!", 'success');
+            }, 500);
+        }
+        
+        function savePersonalHour() {
+            const select = document.getElementById('memberSelect');
+            const index = select.value;
+            const birthHour = parseInt(document.getElementById('birthHour').value) || 0;
+            
+            if (index === "") {
+                showMessage("Vui lòng chọn người để lưu!", 'error');
+                return;
+            }
+            
+            members[index][2] = birthHour;
+            saveToLocalStorage();
+            loadMemberList();
+            
+            showMessage(`✅ Đã lưu giờ sinh ${birthHour}h cho ${members[index][0]}`, 'success');
+        }
+        
+        function loadAllMembers() {
+            loadSavedData();
+            loadMemberList();
+            showMessage("✅ Đã tải lại dữ liệu thành viên", 'success');
+        }
+        
+        function clearAllData() {
+            if (confirm("Bạn có chắc muốn xóa tất cả dữ liệu? Hành động này không thể hoàn tác.")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+        
+        function addNewMember() {
+            const name = document.getElementById('newName').value.trim();
+            const birth = document.getElementById('newBirth').value;
+            const hour = parseInt(document.getElementById('newHour').value) || 0;
+            
+            if (!name || !birth) {
+                showMessage("Vui lòng nhập đầy đủ tên và ngày sinh!", 'error');
+                return;
+            }
+            
+            members.push([name, birth, hour]);
+            saveToLocalStorage();
+            
+            // Reset form
+            document.getElementById('newName').value = '';
+            document.getElementById('newBirth').value = '';
+            document.getElementById('newHour').value = '';
+            
+            // Cập nhật giao diện
+            fillMemberSelect();
+            loadMemberList();
+            
+            showMessage(`✅ Đã thêm thành viên mới: ${name}`, 'success');
+        }
+        
+        function calculateAllAndRank() {
+            document.getElementById('rankingResult').innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p>Đang tính toán 32 người...</p>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                let results = members.map((member, index) => {
+                    const data = calculate7TruDetailed(member[1], member[2] || 0);
+                    return {
+                        index: index,
+                        name: member[0],
+                        shortName: getShortName(member[0]),
+                        birth: member[1],
+                        hour: member[2] || 0,
+                        ...data
+                    };
+                });
+                
+                results.sort((a, b) => b.totalScore - a.totalScore);
+                
+                let html = `
+                    <h3 style="color: #f6d365; margin-bottom: 15px;">🏆 BẢNG XẾP HẠNG 32 NGƯỜI</h3>
+                    <div style="overflow-x: auto;">
+                        <table class="member-table">
+                            <thead>
+                                <tr>
+                                    <th>HẠNG</th>
+                                    <th>TÊN</th>
+                                    <th>NGÀY SINH</th>
+                                    <th>GIỜ</th>
+                                    <th>MỆNH NĂM</th>
+                                    <th>TỔNG ĐIỂM</th>
+                                    <th>PHÂN BỐ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                results.forEach((person, index) => {
+                    const rankIcon = index < 3 ? ["🥇", "🥈", "🥉"][index] : `${index+1}`;
+                    
+                    html += `
+                        <tr>
+                            <td style="text-align: center; font-weight: bold; ${index < 3 ? 'color: gold;' : ''}">
+                                ${rankIcon}
+                            </td>
+                            <td title="${person.name}">${person.shortName}</td>
+                            <td>${person.birth}</td>
+                            <td>${person.hour}h</td>
+                            <td><span style="color: var(--${person.elementNamKey});">${person.elementNam}</span></td>
+                            <td style="font-weight: bold; color: ${getScoreColor(person.totalScore)};">
+                                ${person.totalScore.toFixed(0)}
+                            </td>
+                            <td>
+                                <div style="display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin-top: 3px;">
+                                    ${Object.entries(person.stats).map(([key, value]) => `
+                                        <div style="width: ${value}%; background: var(--${key});" 
+                                             title="${elementNames[key]}: ${value}%"></div>
+                                    `).join('')}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 20px;">
+                        <div style="text-align: center; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 8px;">
+                            <div style="font-size: 12px; color: #aaa;">ĐIỂM TRUNG BÌNH</div>
+                            <div style="font-size: 24px; color: #00f2fe; font-weight: bold;">
+                                ${(results.reduce((sum, p) => sum + p.totalScore, 0) / results.length).toFixed(0)}
+                            </div>
+                        </div>
+                        <div style="text-align: center; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 8px;">
+                            <div style="font-size: 12px; color: #aaa;">CAO NHẤT</div>
+                            <div style="font-size: 24px; color: #00ff00; font-weight: bold;">
+                                ${results[0].totalScore.toFixed(0)}
+                            </div>
+                            <div style="font-size: 11px;">${results[0].shortName}</div>
+                        </div>
+                        <div style="text-align: center; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 8px;">
+                            <div style="font-size: 12px; color: #aaa;">THẤP NHẤT</div>
+                            <div style="font-size: 24px; color: #ffa500; font-weight: bold;">
+                                ${results[results.length-1].totalScore.toFixed(0)}
+                            </div>
+                            <div style="font-size: 11px;">${results[results.length-1].shortName}</div>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('rankingResult').innerHTML = html;
+                showMessage("✅ Đã tính toán và xếp hạng xong!", 'success');
+            }, 1000);
+        }
+        
+        function exportToCSV() {
+            let csvContent = "Tên,Ngày sinh,Giờ sinh,Mệnh năm,Điểm tổng\n";
+            
+            members.forEach(member => {
+                const data = calculate7TruDetailed(member[1], member[2] || 0);
+                csvContent += `"${member[0]}",${member[1]},${member[2] || 0},"${data.elementNam}",${data.totalScore.toFixed(0)}\n`;
+            });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ngu-tru-data.csv';
+            a.click();
+            
+            showMessage("✅ Đã xuất dữ liệu ra file CSV", 'success');
+        }
+        
+        // Utility functions
+        function getShortName(fullName) {
+            const parts = fullName.split(' ');
+            if (parts.length <= 2) return fullName;
+            return parts[parts.length - 2] + " " + parts[parts.length - 1];
+        }
+        
+        function getScoreColor(score) {
+            if (score >= 550) return "#00ff00";
+            if (score >= 450) return "#ffff00";
+            return "#ffa500";
+        }
+        
+        function showMessage(text, type) {
+            // Tạo thông báo tạm thời
+            const message = document.createElement('div');
+            message.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 8px;
+                font-weight: bold;
+                z-index: 1000;
+                animation: fadeInOut 3s ease;
+                background: ${type === 'success' ? '#2ed573' : type === 'error' ? '#ff4757' : '#ffa502'};
+                color: ${type === 'error' ? '#fff' : '#000'};
+            `;
+            message.textContent = text;
+            
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.style.animation = 'fadeOut 0.5s ease';
+                setTimeout(() => message.remove(), 500);
+            }, 2500);
+        }
+        
+        // Thêm CSS cho animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInOut {
+                0% { opacity: 0; transform: translateX(100px); }
+                10% { opacity: 1; transform: translateX(0); }
+                90% { opacity: 1; transform: translateX(0); }
+                100% { opacity: 0; transform: translateX(100px); }
+            }
+            @keyframes fadeOut {
+                from { opacity: 1; }
+                to { opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

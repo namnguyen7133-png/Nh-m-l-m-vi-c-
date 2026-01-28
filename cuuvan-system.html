@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <!-- Viewport quan trọng cho thiết bị di động -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>HỆ THỐNG CỬU VẬN TAM NGUYÊN 180</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Thêm Chart.js cho biểu đồ -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Reset và cơ bản */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            line-height: 1.6;
+            overflow-x: hidden;
+            font-size: 16px; /* Chữ to hơn */
+        }
+
+        .cuuvan-container {
+            max-width: 100vw;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        .cuuvan-header {
+            text-align: center;
+            background: linear-gradient(45deg, #000080, #4B0082, #8A2BE2);
+            padding: 20px 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        .cuuvan-header h1 {
+            font-size: 7vw; /* Thay đổi kích thước theo chiều rộng màn hình */
+            margin-bottom: 10px;
+        }
+
+        .cuuvan-header p {
+            font-size: 4vw;
+            opacity: 0.9;
+        }
+
+        .animation-circle {
+            width: 150px;
+            height: 150px;
+            border: 5px solid;
+            border-radius: 50%;
+            margin: 20px auto;
+            position: relative;
+            animation: rotate 60s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .animation-dot {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #FFD700;
+            border-radius: 50%;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255,215,0,0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(255,215,0,0); }
+            100% { box-shadow: 0 0 0 0 rgba(255,215,0,0); }
+        }
+
+        /* Card chung */
+        .card {
+            background: rgba(30,30,40,0.95);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .card h2 {
+            font-size: 6vw;
+            margin-bottom: 15px;
+            color: #00f2fe;
+            text-align: center;
+        }
+
+        /* Grid cho 7 cấp độ */
+        .cuuvan-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        /* Điều chỉnh cho màn hình rất nhỏ */
+        @media (max-width: 350px) {
+            .cuuvan-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Điều chỉnh cho màn hình lớn hơn */
+        @media (min-width: 768px) {
+            .cuuvan-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .cuuvan-card {
+            background: linear-gradient(135deg, rgba(20,20,30,0.9), rgba(30,30,50,0.9));
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 3px solid;
+            transition: all 0.3s;
+            min-height: 150px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cuuvan-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: currentColor;
+        }
+
+        .cuuvan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        .cuuvan-card.nam180 { border-color: #0000FF; color: #0000FF; }
+        .cuuvan-card.quy180 { border-color: #4169E1; color: #4169E1; }
+        .cuuvan-card.thang180 { border-color: #1E90FF; color: #1E90FF; }
+        .cuuvan-card.tuan180 { border-color: #00BFFF; color: #00BFFF; }
+        .cuuvan-card.ngay180 { border-color: #00CED1; color: #00CED1; }
+        .cuuvan-card.gio180 { border-color: #20B2AA; color: #20B2AA; }
+        .cuuvan-card.phut180 { border-color: #00FA9A; color: #00FA9A; }
+
+        .cuuvan-card.thuong { background: linear-gradient(135deg, rgba(0,0,128,0.9), rgba(0,0,255,0.9)); }
+        .cuuvan-card.trung { background: linear-gradient(135deg, rgba(128,128,0,0.9), rgba(255,215,0,0.9)); }
+        .cuuvan-card.ha { background: linear-gradient(135deg, rgba(128,0,0,0.9), rgba(255,0,0,0.9)); }
+
+        .cuuvan-sothutu {
+            font-size: 40px; /* Chữ to */
+            font-weight: bold;
+            margin: 10px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .cuuvan-donvi {
+            font-size: 18px; /* Chữ to */
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .cuuvan-tamnguyen {
+            font-size: 16px; /* Chữ to */
+            font-weight: bold;
+            margin: 10px 0;
+            padding: 5px 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .cuuvan-yngia {
+            font-size: 14px; /* Chữ to */
+            color: rgba(255,255,255,0.8);
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        /* Control panel */
+        .control-panel-cuu {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        @media (min-width: 768px) {
+            .control-panel-cuu {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .input-group-cuu {
+            margin-bottom: 15px;
+        }
+
+        .input-group-cuu label {
+            display: block;
+            margin-bottom: 5px;
+            color: #00f2fe;
+            font-weight: bold;
+            font-size: 18px; /* Chữ to */
+        }
+
+        .input-group-cuu input, .input-group-cuu select {
+            width: 100%;
+            padding: 15px; /* Input to hơn */
+            border-radius: 8px;
+            border: 2px solid #333;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 18px; /* Chữ to */
+        }
+
+        .btn-cuu {
+            background: linear-gradient(45deg, #8B0000, #FF4500);
+            color: white;
+            border: none;
+            padding: 20px; /* Nút to hơn */
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 20px; /* Chữ to */
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-cuu:hover {
+            background: linear-gradient(45deg, #FF4500, #FF0000);
+            transform: translateY(-3px);
+        }
+
+        /* Kết quả */
+        .result-summary-cuu {
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 8px solid #FFD700;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-summary-cuu::before {
+            content: '180';
+            position: absolute;
+            top: -30px;
+            right: -30px;
+            font-size: 150px;
+            color: rgba(255,255,255,0.03);
+            font-weight: bold;
+            z-index: 0;
+        }
+
+        .tongdiem-display {
+            font-size: 60px; /* Chữ to */
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            color: #00FF00;
+            text-shadow: 0 0 20px rgba(0,255,0,0.5);
+        }
+
+        /* Biểu đồ */
+        .chart-container {
+            background: rgba(0,0,0,0.7);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        /* 9 đại vận */
+        .cuuvan-van {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 480px) {
+            .cuuvan-van {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .van-item {
+            padding: 15px 10px;
+            border-radius: 10px;
+            font-weight: bold;
+            color: white;
+            text-align: center;
+            transition: all 0.3s;
+            font-size: 16px; /* Chữ to */
+        }
+
+        .van-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .van-item.active {
+            border: 3px solid white;
+            box-shadow: 0 0 20px currentColor;
+        }
+
+        /* Grid 2 và 3 */
+        .grid-2, .grid-3 {
+            display: grid;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .grid-2 {
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .grid-3 {
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 768px) {
+            .grid-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Ẩn một số phần trên điện thoại nếu cần */
+        @media (max-width: 480px) {
+            .hide-on-mobile {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cuuvan-container">
+        <!-- HEADER -->
+        <div class="cuuvan-header">
+            <h1>⚙️ HỆ THỐNG CỬU VẬN TAM NGUYÊN 180</h1>
+            <p>Tính toán 7 cấp độ vận khí: 180 Năm, Quý, Tháng, Tuần, Ngày, Giờ, Phút</p>
+            <div class="animation-circle">
+                <div class="animation-dot"></div>
+            </div>
+        </div>
+        
+        <!-- NHẬP LIỆU -->
+        <div class="card">
+            <h2>📅 CHỌN THỜI ĐIỂM TÍNH TOÁN</h2>
+            <div class="control-panel-cuu">
+                <div class="input-group-cuu">
+                    <label>📅 Ngày tháng năm:</label>
+                    <input type="datetime-local" id="inputDateTime" value="2024-01-01T12:00">
+                </div>
+                
+                <div class="input-group-cuu">
+                    <label>📍 Hướng nhà (nếu có):</label>
+                    <select id="inputHuong">
+                        <option value="">Không chọn</option>
+                        <option value="Bắc">Bắc (Thủy)</option>
+                        <option value="Nam" selected>Nam (Hỏa)</option>
+                        <option value="Đông">Đông (Mộc)</option>
+                        <option value="Tây">Tây (Kim)</option>
+                        <option value="Đông Bắc">Đông Bắc (Thổ)</option>
+                        <option value="Tây Nam">Tây Nam (Thổ)</option>
+                        <option value="Đông Nam">Đông Nam (Mộc)</option>
+                        <option value="Tây Bắc">Tây Bắc (Kim)</option>
+                    </select>
+                </div>
+                
+                <div class="input-group-cuu">
+                    <label>🎯 Mục đích:</label>
+                    <select id="inputMucDich">
+                        <option value="caNhan">Xem vận cá nhân</option>
+                        <option value="kinhDoanh">Xem vận kinh doanh</option>
+                        <option value="xayDung">Xem vận xây dựng</option>
+                        <option value="ketHon">Xem vận kết hôn</option>
+                        <option value="dauTu">Xem vận đầu tư</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button class="btn-cuu" onclick="tinhCuuVan()">
+                ⚡ TÍNH TOÁN CỬU VẬN
+            </button>
+        </div>
+        
+        <!-- HIỂN THỊ 9 ĐẠI VẬN -->
+        <div class="card">
+            <h2>🌀 9 ĐẠI VẬN 20 NĂM (1864-2043)</h2>
+            <div class="cuuvan-van" id="cuuvanVanList">
+                <!-- Sẽ được tạo bằng JavaScript -->
+            </div>
+            <p style="text-align: center; margin-top: 10px; color: #aaa; font-size: 18px;">
+                <em>Hiện tại đang ở: <span id="vanHienTai" style="color: #FFD700; font-weight: bold;">Đang tính...</span></em>
+            </p>
+        </div>
+        
+        <!-- KẾT QUẢ CHÍNH -->
+        <div id="cuuVanResult" style="display: none;">
+            <!-- 7 CẤP ĐỘ VẬN -->
+            <div class="card">
+                <h2>📊 7 CẤP ĐỘ CỬU VẬN</h2>
+                <div class="cuuvan-grid" id="cuuVanGrid"></div>
+                
+                <!-- TỔNG ĐIỂM -->
+                <div class="result-summary-cuu">
+                    <h3 style="color: #FFD700; margin-bottom: 20px; font-size: 24px;">🏆 TỔNG HỢP ĐIỂM PHONG THỦY</h3>
+                    <div class="tongdiem-display" id="tongDiemCuuVan">0</div>
+                    <div style="text-align: center;">
+                        <div id="danhGiaCuuVan" style="font-size: 24px; font-weight: bold; color: #00FF00;">ĐANG TÍNH...</div>
+                        <div id="chiTietDanhGia" style="margin-top: 10px; color: #ccc; font-size: 18px;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- BIỂU ĐỒ -->
+            <div class="card hide-on-mobile"> <!-- Ẩn trên điện thoại nếu cần, nhưng tôi để hiện -->
+                <h2>📈 BIỂU ĐỒ CỬU VẬN 7 CẤP ĐỘ</h2>
+                <div class="chart-container">
+                    <canvas id="cuuVanChart" height="250"></canvas> <!-- Điều chỉnh chiều cao -->
+                </div>
+            </div>
+            
+            <!-- SO SÁNH 2 THỜI ĐIỂM -->
+            <div class="card">
+                <h2>⚖️ SO SÁNH 2 THỜI ĐIỂM</h2>
+                <div class="grid-2">
+                    <div class="input-group-cuu">
+                        <label>📅 Thời điểm 1:</label>
+                        <input type="datetime-local" id="compareTime1" value="2024-01-01T12:00">
+                    </div>
+                    <div class="input-group-cuu">
+                        <label>📅 Thời điểm 2:</label>
+                        <input type="datetime-local" id="compareTime2" value="2024-06-01T12:00">
+                    </div>
+                </div>
+                <button class="btn-cuu" style="background: linear-gradient(45deg, #006400, #32CD32);" onclick="soSanhCuuVan()">
+                    🔄 SO SÁNH VẬN KHÍ
+                </button>
+                <div id="compareResult" style="margin-top: 20px;"></div>
+            </div>
+            
+            <!-- TÍNH VẬN TƯƠNG LAI -->
+            <div class="card">
+                <h2>🔮 DỰ ĐOÁN VẬN TƯƠNG LAI</h2>
+                <div class="grid-3">
+                    <button class="btn-cuu" style="background: linear-gradient(45deg, #4B0082, #8A2BE2);" onclick="duDoanVan(1)">
+                        1 THÁNG TỚI
+                    </button>
+                    <button class="btn-cuu" style="background: linear-gradient(45deg, #8A2BE2, #9370DB);" onclick="duDoanVan(3)">
+                        3 THÁNG TỚI
+                    </button>
+                    <button class="btn-cuu" style="background: linear-gradient(45deg, #9370DB, #BA55D3);" onclick="duDoanVan(12)">
+                        1 NĂM TỚI
+                    </button>
+                </div>
+                <div id="duDoanResult" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+        
+        <!-- THÔNG TIN THAM KHẢO -->
+        <div class="card">
+            <h2>📖 Ý NGHĨA CỬU VẬN TAM NGUYÊN</h2>
+            <div class="grid-3">
+                <div>
+                    <h4 style="font-size: 20px; color: #00f2fe;">🌀 9 ĐẠI VẬN</h4>
+                    <p style="font-size: 16px;">Mỗi vận 20 năm, tổng 180 năm. Hiện tại (2024-2043) là vận 9 (Hỏa).</p>
+                </div>
+                <div>
+                    <h4 style="font-size: 20px; color: #00f2fe;">⚖️ TAM NGUYÊN</h4>
+                    <p style="font-size: 16px;"><strong>Thượng Nguyên:</strong> Khởi đầu, sinh trưởng (1-60)</p>
+                    <p style="font-size: 16px;"><strong>Trung Nguyên:</strong> Thịnh vượng, ổn định (61-120)</p>
+                    <p style="font-size: 16px;"><strong>Hạ Nguyên:</strong> Suy tàn, chuyển hóa (121-180)</p>
+                </div>
+                <div>
+                    <h4 style="font-size: 20px; color: #00f2fe;">🎯 7 CẤP ĐỘ</h4>
+                    <p style="font-size: 16px;">1. 180 Năm (thế kỷ)<br>
+                       2. 180 Quý (45 năm)<br>
+                       3. 180 Tháng (15 năm)<br>
+                       4. 180 Tuần (3.5 năm)<br>
+                       5. 180 Ngày (6 tháng)<br>
+                       6. 180 Giờ (7.5 ngày)<br>
+                       7. 180 Phút (3 giờ)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- LOAD SCRIPTS -->
+    <script>
+        // Tải cuuvan.js từ file riêng. Nếu không có, có thể nhúng trực tiếp.
+        // Ở đây tôi sẽ copy nội dung cuuvan.js vào đây để chạy độc lập.
+        // Nhưng để đơn giản, tôi sẽ giả sử có file cuuvan.js
+    </script>
+    <script src="cuuvan.js"></script>
+    <script>
+        // ... (phần JavaScript giữ nguyên như trong mã gốc, nhưng có thể điều chỉnh một số chỗ để phù hợp với điện thoại)
+        // Tôi sẽ giữ nguyên JavaScript vì nó không ảnh hưởng nhiều đến hiển thị trên điện thoại.
+        // Tuy nhiên, có thể điều chỉnh kích thước biểu đồ cho phù hợp.
+
+        let currentCuuVanResult = null;
+        let cuuVanChart = null;
+        
+        // KHỞI TẠO
+        window.onload = function() {
+            // Đặt thời gian mặc định là hiện tại
+            const now = new Date();
+            const formattedNow = now.toISOString().slice(0, 16);
+            document.getElementById('inputDateTime').value = formattedNow;
+            document.getElementById('compareTime1').value = formattedNow;
+            
+            // Tạo danh sách 9 đại vận
+            hienThiCuuVan();
+            
+            // Tính toán ngay
+            setTimeout(() => tinhCuuVan(), 1000);
+        };
+        
+        // HIỂN THỊ 9 ĐẠI VẬN
+        function hienThiCuuVan() {
+            const container = document.getElementById('cuuvanVanList');
+            container.innerHTML = '';
+            
+            const now = new Date().getFullYear();
+            
+            CUU_VAN.forEach(van => {
+                const [batDau, ketThuc] = van.nam.split('-').map(Number);
+                const isActive = now >= batDau && now <= ketThuc;
+                
+                const vanItem = document.createElement('div');
+                vanItem.className = `van-item ${isActive ? 'active' : ''}`;
+                vanItem.style.background = van.mau;
+                vanItem.title = `${van.nam} - ${van.nguHanh} - ${van.huong}`;
+                
+                vanItem.innerHTML = `
+                    <div style="font-size: 20px; font-weight: bold;">VẬN ${van.van}</div>
+                    <div style="font-size: 16px;">${van.nam}</div>
+                    <div style="font-size: 14px; opacity: 0.8;">${van.nguHanh}</div>
+                `;
+                
+                if (isActive) {
+                    document.getElementById('vanHienTai').textContent = 
+                        `Vận ${van.van} (${van.nam}) - ${van.nguHanh} - Hướng ${van.huong}`;
+                }
+                
+                container.appendChild(vanItem);
+            });
+        }
+        
+        // TÍNH TOÁN CỬU VẬN
+        function tinhCuuVan() {
+            const dateTimeStr = document.getElementById('inputDateTime').value;
+            const huongNha = document.getElementById('inputHuong').value;
+            const mucDich = document.getElementById('inputMucDich').value;
+            
+            if (!dateTimeStr) {
+                alert("Vui lòng chọn thời điểm!");
+                return;
+            }
+            
+            // Tính toán Cửu Vận
+            currentCuuVanResult = tinhCuuVanToanBo(dateTimeStr);
+            
+            // Tính điểm phong thủy nếu có hướng nhà
+            let diemPhongThuy = { diemTong: 0, danhGia: "Chưa tính" };
+            if (huongNha) {
+                diemPhongThuy = tinhDiemPhongThuyCuuVan(currentCuuVanResult, huongNha);
+            }
+            
+            // Hiển thị kết quả
+            hienThiKetQuaCuuVan(currentCuuVanResult, diemPhongThuy, mucDich);
+            
+            // Tạo biểu đồ
+            taoBieuDo(currentCuuVanResult);
+            
+            // Hiển thị phần kết quả
+            document.getElementById('cuuVanResult').style.display = 'block';
+        }
+        
+        // HIỂN THỊ KẾT QUẢ
+        function hienThiKetQuaCuuVan(ketQua, diemPhongThuy, mucDich) {
+            const grid = document.getElementById('cuuVanGrid');
+            grid.innerHTML = '';
+            
+            // Các cấp độ cần hiển thị
+            const capDo = [
+                { key: 'nam180', icon: '🗓️' },
+                { key: 'quy180', icon: '📅' },
+                { key: 'thang180', icon: '📆' },
+                { key: 'tuan180', icon: '🗓️' },
+                { key: 'ngay180', icon: '📅' },
+                { key: 'gio180', icon: '⏰' },
+                { key: 'phut180', icon: '⏱️' }
+            ];
+            
+            capDo.forEach(cap => {
+                const data = ketQua[cap.key];
+                const nguyenClass = data.tamNguyen.ten.toLowerCase().includes('thượng') ? 'thuong' :
+                                  data.tamNguyen.ten.toLowerCase().includes('trung') ? 'trung' : 'ha';
+                
+                const card = document.createElement('div');
+                card.className = `cuuvan-card ${cap.key} ${nguyenClass}`;
+                card.style.borderColor = data.tamNguyen.mau;
+                
+                card.innerHTML = `
+                    <div class="cuuvan-donvi">${cap.icon} ${data.donVi}</div>
+                    <div class="cuuvan-sothutu">${data.soThuTu}</div>
+                    <div class="cuuvan-tamnguyen" style="color: ${data.tamNguyen.mau};">
+                        ${data.tamNguyen.ten}
+                    </div>
+                    <div style="font-size: 16px; margin: 5px 0;">
+                        ${data.tamNguyen.phamVi}
+                    </div>
+                    <div class="cuuvan-yngia">${data.yNghia}</div>
+                `;
+                
+                grid.appendChild(card);
+            });
+            
+            // Hiển thị tổng điểm
+            document.getElementById('tongDiemCuuVan').textContent = 
+                diemPhongThuy.diemTong || ketQua.tongDiem;
+            
+            // Đánh giá
+            const danhGiaDiv = document.getElementById('danhGiaCuuVan');
+            const chiTietDiv = document.getElementById('chiTietDanhGia');
+            
+            if (diemPhongThuy.danhGia) {
+                danhGiaDiv.textContent = diemPhongThuy.danhGia;
+                danhGiaDiv.style.color = diemPhongThuy.danhGia === 'TỐT' ? '#00FF00' :
+                                       diemPhongThuy.danhGia === 'KHÁ' ? '#FFFF00' :
+                                       diemPhongThuy.danhGia === 'TRUNG BÌNH' ? '#FFA500' : '#FF0000';
+                
+                chiTietDiv.innerHTML = `
+                    <p><strong>Hướng nhà:</strong> ${diemPhongThuy.chiTiet.huongNha}</p>
+                    <p><strong>Vận hiện tại:</strong> Vận ${diemPhongThuy.chiTiet.vanHienTai} (${diemPhongThuy.chiTiet.nguHanhVan})</p>
+                    <p><strong>Tam Nguyên:</strong> ${diemPhongThuy.chiTiet.tamNguyen}</p>
+                `;
+            } else {
+                danhGiaDiv.textContent = ketQua.tongDiem >= 80 ? 'TỐT' :
+                                       ketQua.tongDiem >= 60 ? 'KHÁ' :
+                                       ketQua.tongDiem >= 40 ? 'TRUNG BÌNH' : 'KÉM';
+                                       
+                chiTietDiv.innerHTML = `
+                    <p><strong>Mục đích:</strong> ${mucDich}</p>
+                    <p><strong>Tổng điểm 7 cấp độ:</strong> ${ketQua.tongDiem}/100</p>
+                    <p><strong>Thời điểm:</strong> ${new Date(ketQua.ngayGio).toLocaleString('vi-VN')}</p>
+                `;
+            }
+        }
+        
+        // TẠO BIỂU ĐỒ
+        function taoBieuDo(ketQua) {
+            const ctx = document.getElementById('cuuVanChart').getContext('2d');
+            
+            // Hủy biểu đồ cũ nếu có
+            if (cuuVanChart) {
+                cuuVanChart.destroy();
+            }
+            
+            // Lấy dữ liệu từ kết quả
+            const capDo = ['nam180', 'quy180', 'thang180', 'tuan180', 'ngay180', 'gio180', 'phut180'];
+            const labels = capDo.map(cap => ketQua[cap].donVi);
+            const data = capDo.map(cap => ketQua[cap].soThuTu);
+            const backgroundColors = capDo.map(cap => ketQua[cap].tamNguyen.mau);
+            
+            cuuVanChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Vị trí trong chu kỳ 180',
+                        data: data,
+                        backgroundColor: 'rgba(0, 242, 254, 0.2)',
+                        borderColor: '#00f2fe',
+                        borderWidth: 3,
+                        pointBackgroundColor: backgroundColors,
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true,
+                                color: 'rgba(255,255,255,0.1)'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 180,
+                            ticks: {
+                                stepSize: 30,
+                                backdropColor: 'transparent',
+                                color: '#ffffff',
+                                font: {
+                                    size: 14
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(255,255,255,0.1)'
+                            },
+                            pointLabels: {
+                                color: '#ffffff',
+                                font: {
+                                    size: 16 // Tăng kích thước chữ trên biểu đồ
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff',
+                                font: {
+                                    size: 16
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // SO SÁNH 2 THỜI ĐIỂM
+        function soSanhCuuVan() {
+            const time1 = document.getElementById('compareTime1').value;
+            const time2 = document.getElementById('compareTime2').value;
+            
+            if (!time1 || !time2) {
+                alert("Vui lòng chọn đủ 2 thời điểm!");
+                return;
+            }
+            
+            const ketQua = tinhTuongTacCuuVan(time1, time2);
+            const resultDiv = document.getElementById('compareResult');
+            
+            let html = `
+                <div class="result-summary-cuu" style="background: rgba(0,0,0,0.7);">
+                    <h3 style="color: #00f2fe; font-size: 24px;">⚖️ KẾT QUẢ SO SÁNH</h3>
+                    <div style="text-align: center; font-size: 48px; color: ${ketQua.diemTuongTac >= 70 ? '#00FF00' : ketQua.diemTuongTac >= 40 ? '#FFFF00' : '#FF0000'}; font-weight: bold;">
+                        ${ketQua.diemTuongTac} điểm
+                    </div>
+                    <div style="text-align: center; font-size: 24px; color: #FFD700; margin: 10px 0;">
+                        ${ketQua.danhGia}
+                    </div>
+                    
+                    <h4 style="color: #00f2fe; margin-top: 20px; font-size: 20px;">📊 CHI TIẾT 7 CẤP ĐỘ:</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px;">
+            `;
+            
+            ketQua.chiTiet.forEach(item => {
+                html += `
+                    <div style="background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 14px; color: #aaa;">${item.capDo.replace('180', '')}</div>
+                        <div style="font-size: 16px; font-weight: bold; color: ${item.diem >= 20 ? '#00FF00' : item.diem >= 10 ? '#FFFF00' : '#FF0000'}">
+                            ${item.ketQua}
+                        </div>
+                        <div style="font-size: 14px; color: #ccc;">${item.chiTiet}</div>
+                        <div style="font-size: 16px; color: #FFD700;">${item.diem} điểm</div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            resultDiv.innerHTML = html;
+        }
+        
+        // DỰ ĐOÁN VẬN TƯƠNG LAI
+        function duDoanVan(soThang) {
+            const now = new Date();
+            const futureDate = new Date(now);
+            futureDate.setMonth(futureDate.getMonth() + soThang);
+            
+            const formattedNow = now.toISOString().slice(0, 16);
+            const formattedFuture = futureDate.toISOString().slice(0, 16);
+            
+            const ketQuaHienTai = tinhCuuVanToanBo(formattedNow);
+            const ketQuaTuongLai = tinhCuuVanToanBo(formattedFuture);
+            const tuongTac = tinhTuongTacCuuVan(formattedNow, formattedFuture);
+            
+            const resultDiv = document.getElementById('duDoanResult');
+            
+            let html = `
+                <div class="result-summary-cuu" style="background: rgba(0,0,0,0.7);">
+                    <h3 style="color: #8A2BE2; font-size: 24px;">🔮 DỰ ĐOÁN ${soThang} THÁNG TỚI</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                        <div style="text-align: center;">
+                            <h4 style="color: #00f2fe; font-size: 20px;">HIỆN TẠI</h4>
+                            <div style="font-size: 36px; color: #00FF00; font-weight: bold;">${ketQuaHienTai.tongDiem}</div>
+                            <div style="font-size: 16px; color: #ccc;">Tổng điểm</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <h4 style="color: #BA55D3; font-size: 20px;">TƯƠNG LAI</h4>
+                            <div style="font-size: 36px; color: ${ketQuaTuongLai.tongDiem > ketQuaHienTai.tongDiem ? '#00FF00' : ketQuaTuongLai.tongDiem === ketQuaHienTai.tongDiem ? '#FFFF00' : '#FF0000'}; font-weight: bold;">
+                                ${ketQuaTuongLai.tongDiem}
+                            </div>
+                            <div style="font-size: 16px; color: #ccc;">Tổng điểm</div>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 20px;">
+                        <div style="font-size: 24px; color: ${tuongTac.diemTuongTac >= 70 ? '#00FF00' : tuongTac.diemTuongTac >= 40 ? '#FFFF00' : '#FF0000'}; font-weight: bold;">
+                            Độ tương đồng: ${tuongTac.diemTuongTac}%
+                        </div>
+                        <div style="font-size: 20px; color: #FFD700; margin: 10px 0;">${tuongTac.danhGia}</div>
+                    </div>
+                    
+                    <h4 style="color: #00f2fe; margin-top: 20px; font-size: 20px;">🎯 KHUYẾN NGHỊ:</h4>
+                    <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px; margin-top: 10px; font-size: 16px;">
+                        ${taoKhuyenNghi(ketQuaHienTai, ketQuaTuongLai, soThang)}
+                    </div>
+                </div>
+            `;
+            
+            resultDiv.innerHTML = html;
+        }
+        
+        // TẠO KHUYẾN NGHỊ
+        function taoKhuyenNghi(hienTai, tuongLai, soThang) {
+            const diemChenhLech = tuongLai.tongDiem - hienTai.tongDiem;
+            
+            if (diemChenhLech > 20) {
+                return `
+                    <p style="color: #00FF00; font-weight: bold;">✅ VẬN KHÍ TĂNG MẠNH</p>
+                    <p>Thời gian tới là thời điểm tốt để:</p>
+                    <ul>
+                        <li>Khởi đầu dự án mới</li>
+                        <li>Đầu tư, kinh doanh</li>
+                        <li>Thăng tiến công việc</li>
+                        <li>Kết hôn, sinh con</li>
+                    </ul>
+                    <p><strong>Màu sắc may mắn:</strong> Xanh dương, vàng</p>
+                `;
+            } else if (diemChenhLech > 0) {
+                return `
+                    <p style="color: #FFFF00; font-weight: bold;">🟡 VẬN KHÍ ỔN ĐỊNH</p>
+                    <p>Thời gian tới nên:</p>
+                    <ul>
+                        <li>Duy trì hiện trạng</li>
+                        <li>Hoàn thiện công việc dang dở</li>
+                        <li>Chuẩn bị cho giai đoạn mới</li>
+                        <li>Học tập, nâng cao kỹ năng</li>
+                    </ul>
+                `;
+            } else {
+                return `
+                    <p style="color: #FF0000; font-weight: bold;">⚠️ VẬN KHÍ GIẢM NHẸ</p>
+                    <p>Thời gian tới cần thận trọng:</p>
+                    <ul>
+                        <li>Tránh khởi đầu việc lớn</li>
+                        <li>Giảm thiểu rủi ro đầu tư</li>
+                        <li>Tập trung vào nội tại</li>
+                        <li>Chăm sóc sức khỏe</li>
+                    </ul>
+                    <p><strong>Lưu ý:</strong> Tránh màu đỏ, màu đen</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
