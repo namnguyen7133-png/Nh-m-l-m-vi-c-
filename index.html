@@ -100,12 +100,9 @@
         const d = new Date(dateStr);
         const elements = ["Hỏa", "Thổ", "Kim", "Thủy", "Mộc"];
         
-        // Mô phỏng tính toán dựa trên thuật toán cũ (Thế kỷ, Năm, Quý, Tháng, Tuần, Ngày, Giờ)
-        // Trong thực tế bạn có thể thay bằng hàm tính Can Chi cụ thể
         let tru_ngay = elements[d.getDate() % 5];
         let tong_diem = 0;
         
-        // Tính tổng điểm dựa trên 7 trụ giả lập
         for(let i=0; i<7; i++) {
             let randEl = elements[Math.floor(Math.random() * 5)];
             tong_diem += DIEM_NGU_HANH[randEl];
@@ -128,7 +125,6 @@
     }
 
     function logic_LoadSample() {
-        // Nạp 3 mẫu đại diện (Bạn có thể copy thêm đủ 32 người vào đây)
         const samples = [
             { id: 1, name: "Nguyễn Khắc Năng", dob: "1944-06-04", hour: 0 },
             { id: 2, name: "Tô Thị Hà", dob: "1948-08-29", hour: 0 },
